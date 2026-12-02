@@ -1,173 +1,688 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quick Review</title>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>tailwind.config={darkMode:'class'}</script>
-<style type="text/tailwindcss">
-@layer components{
-.card{@apply rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-4 shadow-sm transition}
-.btn{@apply rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 min-h-[44px] text-sm hover:bg-stone-100 dark:hover:bg-stone-700 transition}
-.pri{@apply bg-stone-900 text-white border-stone-900 hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300}
-.opt{@apply block w-full text-left mt-2 rounded-lg border border-stone-200 dark:border-stone-600 px-3 py-3 min-h-[48px] text-base hover:bg-stone-50 dark:hover:bg-stone-700 transition}
-.inp{@apply flex-1 rounded-lg border border-stone-300 dark:border-stone-600 bg-transparent px-3 py-2 min-h-[44px] text-base outline-none focus:ring-2 focus:ring-purple-400}
-.chip{@apply rounded-full border border-stone-300 dark:border-stone-600 shrink-0 px-3.5 py-2 text-sm hover:bg-stone-100 dark:hover:bg-stone-700}
-.on{@apply bg-purple-600 text-white border-purple-600 hover:bg-purple-600}
-.h2{@apply text-lg font-semibold mt-8 mb-2}
-}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-button{touch-action:manipulation}
-body{font-family:Georgia,'Times New Roman',serif}
-.ui,button,input{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-</style>
-</head>
-<body class="bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-100 transition-colors">
-<div class="max-w-2xl mx-auto px-4 py-6" id="app"></div>
-<script>
-/* ===== CONTENT: add new topics here; app logic needs no changes ===== */
-const TOPICS=[
-{id:'year',title:'The Liturgical Year',cat:'Foundations',mins:3,
-desc:'The Church’s yearly pattern of worship and celebration.',
-overview:'The liturgical calendar is the Church’s yearly pattern of worship and celebrations. Its purpose is to help Catholics celebrate the mystery of Christ throughout the year. It differs from the Gregorian calendar (Jan–Dec) because it begins with Advent.',
-concepts:[['Liturgical year','The Church’s yearly cycle of seasons and feasts centered on Christ.'],['Starting point','Advent, four Sundays before Christmas.'],['Ordinary Time','Season focusing on the teachings, miracles and ministry of Jesus; encourages growth in faith.'],['Season order','Advent, Christmas, Ordinary Time, Lent, Easter, Ordinary Time.']],
-notes:['The liturgical year does NOT begin on January 1.','Ordinary Time appears twice: between Christmas and Lent, and after Pentecost.','It is the longest part of the year and uses green.','“Ordinary” here does not mean boring; it refers to ordered (counted) weeks.'],
-examples:['Gregorian: January starts the year. Liturgical: the year starts around late November/early December with Advent.','Christ the King, the last Sunday of the year, is followed the next week by Advent.'],
-summary:['Liturgical year = Church’s yearly pattern of worship.','Starts with Advent, ends with Christ the King.','Six stretches: Advent, Christmas, Ordinary Time, Lent, Easter, Ordinary Time.'],
-quiz:[{t:'mc',q:'Which season begins the liturgical year?',o:['Christmas','Advent','Lent','Easter'],a:1,e:'The year begins with Advent.'},
-{t:'tf',q:'The liturgical year starts on January 1.',a:1,e:'False. It starts with Advent; January 1 is the Gregorian new year.'},
-{t:'mc',q:'Ordinary Time focuses on…',o:['Birth of Jesus','Fasting and prayer','Teachings, miracles and ministry of Jesus','The Resurrection'],a:2,e:'Ordinary Time focuses on Jesus’ teachings, miracles and ministry.'},
-{t:'id',q:'What is the main purpose of the liturgical calendar? (one word: the mystery of ____)',a:['christ'],e:'It helps Catholics celebrate the mystery of Christ through the year.'},
-{t:'tf',q:'Ordinary Time occurs only once in the liturgical year.',a:1,e:'False. It appears twice.'}]},
-{id:'advent',title:'Advent and Christmas',cat:'Seasons',mins:3,
-desc:'Preparing for and celebrating the birth of Jesus.',
-overview:'Advent is the beginning of the liturgical year, a season of preparation and waiting for the birth of Jesus. Christmas celebrates the birth of Jesus Christ and reminds us that Jesus is the Son of God who became man.',
-concepts:[['Advent','Season of preparation and waiting for Jesus’ birth.'],['Advent duration','Four Sundays before Christmas.'],['Christmas','Celebrates the birth of Jesus Christ.'],['Incarnation message','Jesus is the Son of God who became man.'],['Epiphany','Celebrated within the Christmas season.']],
-notes:['Advent is purple (pink on Gaudete Sunday).','Christmas season includes Epiphany and ends with the Baptism of the Lord, not on December 25.','Advent prepares; Christmas celebrates.'],
-examples:['Lighting the Advent wreath: three purple candles and one pink candle across four Sundays.','Christmas colors are gold (or white) to express joy.'],
-summary:['Advent = waiting and preparing, four Sundays.','Christmas = birth of Jesus, God made man.','Season includes Epiphany and ends with the Baptism of the Lord.'],
-quiz:[{t:'mc',q:'How long is Advent?',o:['Two Sundays','Three Sundays','Four Sundays','Forty days'],a:2,e:'Four Sundays before Christmas.'},
-{t:'tf',q:'Advent is a season of celebration of Jesus’ birth.',a:1,e:'False. Advent is preparation and waiting; Christmas is the celebration.'},
-{t:'id',q:'Which feast officially ends the Christmas season? (e.g., Baptism of the ____)',a:['lord','baptism of the lord','the baptism of the lord'],e:'The Baptism of the Lord ends the Christmas season.'},
-{t:'mc',q:'Christmas reminds us that Jesus is…',o:['A prophet only','The Son of God who became man','A king of Rome','An angel'],a:1,e:'Jesus is the Son of God who became man.'},
-{t:'tf',q:'Epiphany is part of the Christmas season.',a:0,e:'True.'}]},
-{id:'lent',title:'Lent and Easter',cat:'Seasons',mins:3,
-desc:'Forty days of preparation and fifty days of resurrection joy.',
-overview:'Lent is a 40-day season of prayer, fasting and almsgiving that prepares Christians for Easter. Easter celebrates the resurrection of Jesus Christ and is the most important celebration in the Catholic Church.',
-concepts:[['Lent','40-day season of prayer, fasting and almsgiving.'],['Ash Wednesday','The day Lent begins.'],['Easter','Celebrates the resurrection of Jesus Christ.'],['Easter season','Lasts 50 days, ending on Pentecost Sunday.'],['Three Lenten practices','Prayer, fasting, almsgiving.']],
-notes:['Lent is purple; Easter is gold/white.','Easter is the most important celebration, more than Christmas.','Laetare Sunday (Fourth Sunday of Lent) uses pink.'],
-examples:['Receiving ashes on Ash Wednesday starts Lent.','Giving up a treat (fasting) and donating to the poor (almsgiving) are Lenten practices.'],
-summary:['Lent = 40 days: prayer, fasting, almsgiving, starting Ash Wednesday.','Easter = resurrection, most important feast.','Easter season = 50 days to Pentecost.'],
-quiz:[{t:'mc',q:'Lent begins on…',o:['Palm Sunday','Ash Wednesday','Good Friday','Pentecost'],a:1,e:'Lent begins on Ash Wednesday.'},
-{t:'tf',q:'Lent lasts 40 days.',a:0,e:'True.'},
-{t:'id',q:'Name one of the three Lenten practices besides prayer and fasting.',a:['almsgiving','alms giving','alms'],e:'Prayer, fasting and almsgiving.'},
-{t:'mc',q:'The Easter season ends on…',o:['Ash Wednesday','Christ the King','Pentecost Sunday','Epiphany'],a:2,e:'Easter lasts 50 days, ending on Pentecost.'},
-{t:'tf',q:'Christmas is the most important celebration in the Catholic Church.',a:1,e:'False. Easter is.'}]},
-{id:'colors',title:'Liturgical Colors',cat:'Symbols',mins:4,
-desc:'What purple, gold, green, red and pink mean.',
-overview:'Each liturgical color expresses the spirit of a season or celebration, helping the faithful sense what the Church is celebrating.',
-concepts:[['Purple','Repentance and preparation; Advent and Lent.'],['Gold','Joy, purity and celebration; Christmas and Easter, plus Mary, angels and non-martyr saints.'],['Green','Hope and growth; Ordinary Time.'],['Red','Love, sacrifice and the Holy Spirit; Palm Sunday, Good Friday, Pentecost, martyrs.'],['Pink','Joy and hope; Gaudete (3rd Advent) and Laetare (4th Lent) Sundays.']],
-notes:['Pink is used only twice a year.','Red appears on Pentecost for the Holy Spirit and on martyrs’ feasts for the blood shed.','Purple and pink both appear in Advent and Lent.'],
-examples:['Third Sunday of Advent (Gaudete): the pink candle is lit.','A priest wearing green in July signals Ordinary Time.'],
-summary:['Purple = repent/prepare.','Gold = joy.','Green = growth.','Red = love, sacrifice, Spirit.','Pink = rejoice, near the feast.'],
-quiz:[{t:'mc',q:'Which color is used in Ordinary Time?',o:['Purple','Red','Green','Pink'],a:2,e:'Green means hope and growth.'},
-{t:'mc',q:'Red is used on…',o:['Christmas','Pentecost','Epiphany','Ash Wednesday'],a:1,e:'Red is for Palm Sunday, Good Friday, Pentecost and martyrs.'},
-{t:'tf',q:'Pink is used on Gaudete Sunday.',a:0,e:'True: Third Sunday of Advent.'},
-{t:'id',q:'What color stands for repentance and preparation?',a:['purple','violet'],e:'Purple, used in Advent and Lent.'},
-{t:'tf',q:'Gold is used during Lent.',a:1,e:'False. Gold is for Christmas and Easter; Lent is purple.'}]},
-{id:'special',title:'Special Celebrations',cat:'Celebrations',mins:4,
-desc:'Triduum, Pentecost, Christ the King, Ash Wednesday and more.',
-overview:'Beyond the seasons, certain days mark key moments in the mystery of Christ.',
-concepts:[['Easter Triduum','Most important celebration; commemorates the Passion, Death and Resurrection of Jesus.'],['Pentecost','Descent of the Holy Spirit on the Apostles and Mary, empowering them to preach the Gospel.'],['Christ the King','Celebrated on the last Sunday of the liturgical year.'],['Ash Wednesday','Begins Lent; ashes call us to repentance.'],['Palm Sunday','Triumphant entry of Jesus into Jerusalem before His Passion.'],['Baptism of the Lord','Ends the Christmas season.']],
-notes:['Triduum means “three days”.','Palm Sunday is red; Pentecost is red.','Do not confuse Ash Wednesday (start of Lent) with the Triduum (end of Lent).'],
-examples:['Waving palms on Palm Sunday recalls the crowds greeting Jesus.','Christ the King closes the year just before Advent.'],
-summary:['Triduum = Passion, Death, Resurrection.','Pentecost = Holy Spirit.','Christ the King = last Sunday.','Palm Sunday = entry into Jerusalem.'],
-quiz:[{t:'mc',q:'Pentecost commemorates…',o:['The birth of Jesus','Descent of the Holy Spirit','Entry into Jerusalem','The Baptism of Jesus'],a:1,e:'The Holy Spirit descended on the Apostles and Mary.'},
-{t:'tf',q:'Christ the King is celebrated on the first Sunday of Advent.',a:1,e:'False. It is the last Sunday of the liturgical year.'},
-{t:'id',q:'Which Sunday commemorates Jesus’ entry into Jerusalem?',a:['palm sunday','palm'],e:'Palm Sunday.'},
-{t:'mc',q:'The Easter Triduum commemorates…',o:['Passion, Death and Resurrection','Advent waiting','Jesus’ ministry','The Epiphany'],a:0,e:'It is the Church’s most important celebration.'},
-{t:'tf',q:'The Baptism of the Lord ends the Christmas season.',a:0,e:'True.'}]}
-];
-/* ===== APP ===== */
-const $=s=>document.querySelector(s),app=$('#app');
-const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let bm=ld('qr_bm',[]),res=ld('qr_res',{}),fp=ld('qr_fc',{}),S={q:'',cat:'All',bm:false};
-let theme=ld('qr_theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-const applyTheme=()=>document.documentElement.classList.toggle('dark',theme=='dark');applyTheme();
-const cards=t=>t.cards||t.concepts.map(c=>['What is: '+c[0]+'?',c[1]]);
-const ul=a=>'<ul class="list-disc pl-5 space-y-1">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
-function themeBtn(){return `<button class="btn ui" data-act="theme">${theme=='dark'?'☀ Light':'☾ Dark'}</button>`}
-function home(){
- const cats=['All',...new Set(TOPICS.map(t=>t.cat))];
- app.innerHTML=`<div class="flex items-center justify-between ui"><h1 class="text-2xl font-bold">Quick Review</h1>${themeBtn()}</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Quick Review</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <style type="text/tailwindcss">
+      @layer components {
+        .card {
+          @apply rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-4 shadow-sm transition;
+        }
+        .btn {
+          @apply rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 min-h-[44px] text-sm hover:bg-stone-100 dark:hover:bg-stone-700 transition;
+        }
+        .pri {
+          @apply bg-stone-900 text-white border-stone-900 hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300;
+        }
+        .opt {
+          @apply block w-full text-left mt-2 rounded-lg border border-stone-200 dark:border-stone-600 px-3 py-3 min-h-[48px] text-base hover:bg-stone-50 dark:hover:bg-stone-700 transition;
+        }
+        .inp {
+          @apply flex-1 rounded-lg border border-stone-300 dark:border-stone-600 bg-transparent px-3 py-2 min-h-[44px] text-base outline-none focus:ring-2 focus:ring-purple-400;
+        }
+        .chip {
+          @apply rounded-full border border-stone-300 dark:border-stone-600 shrink-0 px-3.5 py-2 text-sm hover:bg-stone-100 dark:hover:bg-stone-700;
+        }
+        .on {
+          @apply bg-purple-600 text-white border-purple-600 hover:bg-purple-600;
+        }
+        .h2 {
+          @apply text-lg font-semibold mt-8 mb-2;
+        }
+      }
+      html {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      button {
+        touch-action: manipulation;
+      }
+      body {
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      .ui,
+      button,
+      input {
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-100 transition-colors"
+  >
+    <div class="max-w-2xl mx-auto px-4 py-6" id="app"></div>
+    <script>
+      /* ===== CONTENT: add new topics here; app logic needs no changes ===== */
+      const TOPICS = [
+        {
+          id: "year",
+          title: "The Liturgical Year",
+          cat: "Foundations",
+          mins: 3,
+          desc: "The Church’s yearly pattern of worship and celebration.",
+          overview:
+            "The liturgical calendar is the Church’s yearly pattern of worship and celebrations. Its purpose is to help Catholics celebrate the mystery of Christ throughout the year. It differs from the Gregorian calendar (Jan–Dec) because it begins with Advent.",
+          concepts: [
+            [
+              "Liturgical year",
+              "The Church’s yearly cycle of seasons and feasts centered on Christ.",
+            ],
+            ["Starting point", "Advent, four Sundays before Christmas."],
+            [
+              "Ordinary Time",
+              "Season focusing on the teachings, miracles and ministry of Jesus; encourages growth in faith.",
+            ],
+            [
+              "Season order",
+              "Advent, Christmas, Ordinary Time, Lent, Easter, Ordinary Time.",
+            ],
+          ],
+          notes: [
+            "The liturgical year does NOT begin on January 1.",
+            "Ordinary Time appears twice: between Christmas and Lent, and after Pentecost.",
+            "It is the longest part of the year and uses green.",
+            "“Ordinary” here does not mean boring; it refers to ordered (counted) weeks.",
+          ],
+          examples: [
+            "Gregorian: January starts the year. Liturgical: the year starts around late November/early December with Advent.",
+            "Christ the King, the last Sunday of the year, is followed the next week by Advent.",
+          ],
+          summary: [
+            "Liturgical year = Church’s yearly pattern of worship.",
+            "Starts with Advent, ends with Christ the King.",
+            "Six stretches: Advent, Christmas, Ordinary Time, Lent, Easter, Ordinary Time.",
+          ],
+          quiz: [
+            {
+              t: "mc",
+              q: "Which season begins the liturgical year?",
+              o: ["Christmas", "Advent", "Lent", "Easter"],
+              a: 1,
+              e: "The year begins with Advent.",
+            },
+            {
+              t: "tf",
+              q: "The liturgical year starts on January 1.",
+              a: 1,
+              e: "False. It starts with Advent; January 1 is the Gregorian new year.",
+            },
+            {
+              t: "mc",
+              q: "Ordinary Time focuses on…",
+              o: [
+                "Birth of Jesus",
+                "Fasting and prayer",
+                "Teachings, miracles and ministry of Jesus",
+                "The Resurrection",
+              ],
+              a: 2,
+              e: "Ordinary Time focuses on Jesus’ teachings, miracles and ministry.",
+            },
+            {
+              t: "id",
+              q: "What is the main purpose of the liturgical calendar? (one word: the mystery of ____)",
+              a: ["christ"],
+              e: "It helps Catholics celebrate the mystery of Christ through the year.",
+            },
+            {
+              t: "tf",
+              q: "Ordinary Time occurs only once in the liturgical year.",
+              a: 1,
+              e: "False. It appears twice.",
+            },
+          ],
+        },
+        {
+          id: "advent",
+          title: "Advent and Christmas",
+          cat: "Seasons",
+          mins: 3,
+          desc: "Preparing for and celebrating the birth of Jesus.",
+          overview:
+            "Advent is the beginning of the liturgical year, a season of preparation and waiting for the birth of Jesus. Christmas celebrates the birth of Jesus Christ and reminds us that Jesus is the Son of God who became man.",
+          concepts: [
+            ["Advent", "Season of preparation and waiting for Jesus’ birth."],
+            ["Advent duration", "Four Sundays before Christmas."],
+            ["Christmas", "Celebrates the birth of Jesus Christ."],
+            ["Incarnation message", "Jesus is the Son of God who became man."],
+            ["Epiphany", "Celebrated within the Christmas season."],
+          ],
+          notes: [
+            "Advent is purple (pink on Gaudete Sunday).",
+            "Christmas season includes Epiphany and ends with the Baptism of the Lord, not on December 25.",
+            "Advent prepares; Christmas celebrates.",
+          ],
+          examples: [
+            "Lighting the Advent wreath: three purple candles and one pink candle across four Sundays.",
+            "Christmas colors are gold (or white) to express joy.",
+          ],
+          summary: [
+            "Advent = waiting and preparing, four Sundays.",
+            "Christmas = birth of Jesus, God made man.",
+            "Season includes Epiphany and ends with the Baptism of the Lord.",
+          ],
+          quiz: [
+            {
+              t: "mc",
+              q: "How long is Advent?",
+              o: ["Two Sundays", "Three Sundays", "Four Sundays", "Forty days"],
+              a: 2,
+              e: "Four Sundays before Christmas.",
+            },
+            {
+              t: "tf",
+              q: "Advent is a season of celebration of Jesus’ birth.",
+              a: 1,
+              e: "False. Advent is preparation and waiting; Christmas is the celebration.",
+            },
+            {
+              t: "id",
+              q: "Which feast officially ends the Christmas season? (e.g., Baptism of the ____)",
+              a: ["lord", "baptism of the lord", "the baptism of the lord"],
+              e: "The Baptism of the Lord ends the Christmas season.",
+            },
+            {
+              t: "mc",
+              q: "Christmas reminds us that Jesus is…",
+              o: [
+                "A prophet only",
+                "The Son of God who became man",
+                "A king of Rome",
+                "An angel",
+              ],
+              a: 1,
+              e: "Jesus is the Son of God who became man.",
+            },
+            {
+              t: "tf",
+              q: "Epiphany is part of the Christmas season.",
+              a: 0,
+              e: "True.",
+            },
+          ],
+        },
+        {
+          id: "lent",
+          title: "Lent and Easter",
+          cat: "Seasons",
+          mins: 3,
+          desc: "Forty days of preparation and fifty days of resurrection joy.",
+          overview:
+            "Lent is a 40-day season of prayer, fasting and almsgiving that prepares Christians for Easter. Easter celebrates the resurrection of Jesus Christ and is the most important celebration in the Catholic Church.",
+          concepts: [
+            ["Lent", "40-day season of prayer, fasting and almsgiving."],
+            ["Ash Wednesday", "The day Lent begins."],
+            ["Easter", "Celebrates the resurrection of Jesus Christ."],
+            ["Easter season", "Lasts 50 days, ending on Pentecost Sunday."],
+            ["Three Lenten practices", "Prayer, fasting, almsgiving."],
+          ],
+          notes: [
+            "Lent is purple; Easter is gold/white.",
+            "Easter is the most important celebration, more than Christmas.",
+            "Laetare Sunday (Fourth Sunday of Lent) uses pink.",
+          ],
+          examples: [
+            "Receiving ashes on Ash Wednesday starts Lent.",
+            "Giving up a treat (fasting) and donating to the poor (almsgiving) are Lenten practices.",
+          ],
+          summary: [
+            "Lent = 40 days: prayer, fasting, almsgiving, starting Ash Wednesday.",
+            "Easter = resurrection, most important feast.",
+            "Easter season = 50 days to Pentecost.",
+          ],
+          quiz: [
+            {
+              t: "mc",
+              q: "Lent begins on…",
+              o: ["Palm Sunday", "Ash Wednesday", "Good Friday", "Pentecost"],
+              a: 1,
+              e: "Lent begins on Ash Wednesday.",
+            },
+            { t: "tf", q: "Lent lasts 40 days.", a: 0, e: "True." },
+            {
+              t: "id",
+              q: "Name one of the three Lenten practices besides prayer and fasting.",
+              a: ["almsgiving", "alms giving", "alms"],
+              e: "Prayer, fasting and almsgiving.",
+            },
+            {
+              t: "mc",
+              q: "The Easter season ends on…",
+              o: [
+                "Ash Wednesday",
+                "Christ the King",
+                "Pentecost Sunday",
+                "Epiphany",
+              ],
+              a: 2,
+              e: "Easter lasts 50 days, ending on Pentecost.",
+            },
+            {
+              t: "tf",
+              q: "Christmas is the most important celebration in the Catholic Church.",
+              a: 1,
+              e: "False. Easter is.",
+            },
+          ],
+        },
+        {
+          id: "colors",
+          title: "Liturgical Colors",
+          cat: "Symbols",
+          mins: 4,
+          desc: "What purple, gold, green, red and pink mean.",
+          overview:
+            "Each liturgical color expresses the spirit of a season or celebration, helping the faithful sense what the Church is celebrating.",
+          concepts: [
+            ["Purple", "Repentance and preparation; Advent and Lent."],
+            [
+              "Gold",
+              "Joy, purity and celebration; Christmas and Easter, plus Mary, angels and non-martyr saints.",
+            ],
+            ["Green", "Hope and growth; Ordinary Time."],
+            [
+              "Red",
+              "Love, sacrifice and the Holy Spirit; Palm Sunday, Good Friday, Pentecost, martyrs.",
+            ],
+            [
+              "Pink",
+              "Joy and hope; Gaudete (3rd Advent) and Laetare (4th Lent) Sundays.",
+            ],
+          ],
+          notes: [
+            "Pink is used only twice a year.",
+            "Red appears on Pentecost for the Holy Spirit and on martyrs’ feasts for the blood shed.",
+            "Purple and pink both appear in Advent and Lent.",
+          ],
+          examples: [
+            "Third Sunday of Advent (Gaudete): the pink candle is lit.",
+            "A priest wearing green in July signals Ordinary Time.",
+          ],
+          summary: [
+            "Purple = repent/prepare.",
+            "Gold = joy.",
+            "Green = growth.",
+            "Red = love, sacrifice, Spirit.",
+            "Pink = rejoice, near the feast.",
+          ],
+          quiz: [
+            {
+              t: "mc",
+              q: "Which color is used in Ordinary Time?",
+              o: ["Purple", "Red", "Green", "Pink"],
+              a: 2,
+              e: "Green means hope and growth.",
+            },
+            {
+              t: "mc",
+              q: "Red is used on…",
+              o: ["Christmas", "Pentecost", "Epiphany", "Ash Wednesday"],
+              a: 1,
+              e: "Red is for Palm Sunday, Good Friday, Pentecost and martyrs.",
+            },
+            {
+              t: "tf",
+              q: "Pink is used on Gaudete Sunday.",
+              a: 0,
+              e: "True: Third Sunday of Advent.",
+            },
+            {
+              t: "id",
+              q: "What color stands for repentance and preparation?",
+              a: ["purple", "violet"],
+              e: "Purple, used in Advent and Lent.",
+            },
+            {
+              t: "tf",
+              q: "Gold is used during Lent.",
+              a: 1,
+              e: "False. Gold is for Christmas and Easter; Lent is purple.",
+            },
+          ],
+        },
+        {
+          id: "special",
+          title: "Special Celebrations",
+          cat: "Celebrations",
+          mins: 4,
+          desc: "Triduum, Pentecost, Christ the King, Ash Wednesday and more.",
+          overview:
+            "Beyond the seasons, certain days mark key moments in the mystery of Christ.",
+          concepts: [
+            [
+              "Easter Triduum",
+              "Most important celebration; commemorates the Passion, Death and Resurrection of Jesus.",
+            ],
+            [
+              "Pentecost",
+              "Descent of the Holy Spirit on the Apostles and Mary, empowering them to preach the Gospel.",
+            ],
+            [
+              "Christ the King",
+              "Celebrated on the last Sunday of the liturgical year.",
+            ],
+            ["Ash Wednesday", "Begins Lent; ashes call us to repentance."],
+            [
+              "Palm Sunday",
+              "Triumphant entry of Jesus into Jerusalem before His Passion.",
+            ],
+            ["Baptism of the Lord", "Ends the Christmas season."],
+          ],
+          notes: [
+            "Triduum means “three days”.",
+            "Palm Sunday is red; Pentecost is red.",
+            "Do not confuse Ash Wednesday (start of Lent) with the Triduum (end of Lent).",
+          ],
+          examples: [
+            "Waving palms on Palm Sunday recalls the crowds greeting Jesus.",
+            "Christ the King closes the year just before Advent.",
+          ],
+          summary: [
+            "Triduum = Passion, Death, Resurrection.",
+            "Pentecost = Holy Spirit.",
+            "Christ the King = last Sunday.",
+            "Palm Sunday = entry into Jerusalem.",
+          ],
+          quiz: [
+            {
+              t: "mc",
+              q: "Pentecost commemorates…",
+              o: [
+                "The birth of Jesus",
+                "Descent of the Holy Spirit",
+                "Entry into Jerusalem",
+                "The Baptism of Jesus",
+              ],
+              a: 1,
+              e: "The Holy Spirit descended on the Apostles and Mary.",
+            },
+            {
+              t: "tf",
+              q: "Christ the King is celebrated on the first Sunday of Advent.",
+              a: 1,
+              e: "False. It is the last Sunday of the liturgical year.",
+            },
+            {
+              t: "id",
+              q: "Which Sunday commemorates Jesus’ entry into Jerusalem?",
+              a: ["palm sunday", "palm"],
+              e: "Palm Sunday.",
+            },
+            {
+              t: "mc",
+              q: "The Easter Triduum commemorates…",
+              o: [
+                "Passion, Death and Resurrection",
+                "Advent waiting",
+                "Jesus’ ministry",
+                "The Epiphany",
+              ],
+              a: 0,
+              e: "It is the Church’s most important celebration.",
+            },
+            {
+              t: "tf",
+              q: "The Baptism of the Lord ends the Christmas season.",
+              a: 0,
+              e: "True.",
+            },
+          ],
+        },
+      ];
+      /* ===== APP ===== */
+      const $ = (s) => document.querySelector(s),
+        app = $("#app");
+      const ld = (k, d) => {
+        try {
+          return JSON.parse(localStorage.getItem(k)) ?? d;
+        } catch (e) {
+          return d;
+        }
+      };
+      const sv = (k, v) => {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {}
+      };
+      let bm = ld("qr_bm", []),
+        res = ld("qr_res", {}),
+        fp = ld("qr_fc", {}),
+        S = { q: "", cat: "All", bm: false };
+      let theme = ld(
+        "qr_theme",
+        matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light",
+      );
+      const applyTheme = () =>
+        document.documentElement.classList.toggle("dark", theme == "dark");
+      applyTheme();
+      const cards = (t) =>
+        t.cards || t.concepts.map((c) => ["What is: " + c[0] + "?", c[1]]);
+      const ul = (a) =>
+        '<ul class="list-disc pl-5 space-y-1">' +
+        a.map((x) => `<li>${x}</li>`).join("") +
+        "</ul>";
+      function themeBtn() {
+        return `<button class="btn ui" data-act="theme">${theme == "dark" ? "☀ Light" : "☾ Dark"}</button>`;
+      }
+      function home() {
+        const cats = ["All", ...new Set(TOPICS.map((t) => t.cat))];
+        app.innerHTML = `<div class="flex items-center justify-between ui"><h1 class="text-2xl font-bold">Quick Review</h1>${themeBtn()}</div>
  <input id="s" class="inp w-full mt-4 ui" style="width:100%" placeholder="Search topics or keywords…" value="${S.q}">
- <div class="flex gap-2 mt-3 ui overflow-x-auto pb-1 -mx-4 px-4 whitespace-nowrap">${cats.map(c=>`<button class="chip ${S.cat==c&&!S.bm?'on':''}" data-cat="${c}">${c}</button>`).join('')}<button class="chip ${S.bm?'on':''}" data-act="bm">★ Bookmarks</button></div>
+ <div class="flex gap-2 mt-3 ui overflow-x-auto pb-1 -mx-4 px-4 whitespace-nowrap">${cats.map((c) => `<button class="chip ${S.cat == c && !S.bm ? "on" : ""}" data-cat="${c}">${c}</button>`).join("")}<button class="chip ${S.bm ? "on" : ""}" data-act="bm">★ Bookmarks</button></div>
  <div id="list" class="grid gap-3 mt-5 sm:grid-cols-2"></div>`;
- $('#s').oninput=e=>{S.q=e.target.value;list()};list();
-}
-function list(){
- const q=S.q.toLowerCase().trim();
- const r=TOPICS.filter(t=>(S.bm?bm.includes(t.id):(S.cat=='All'||t.cat==S.cat))&&(!q||JSON.stringify(t).toLowerCase().includes(q)));
- $('#list').innerHTML=r.map(t=>`<div class="card cursor-pointer hover:shadow-md" data-open="${t.id}"><div class="flex justify-between text-xs ui text-stone-500 dark:text-stone-400"><span>${t.cat}</span><span>${bm.includes(t.id)?'★ ':''}${t.mins} min read${res[t.id]!=null?' · best '+res[t.id]+'/'+t.quiz.length:''}</span></div><h3 class="font-semibold mt-1">${t.title}</h3><p class="text-sm text-stone-600 dark:text-stone-300 mt-1">${t.desc}</p></div>`).join('')||'<p class="text-stone-500 ui">No topics found.</p>';
-}
-let T,Q,F;
-function open(id){
- T=TOPICS.find(t=>t.id==id);scrollTo(0,0);
- app.innerHTML=`<div class="sticky top-0 z-20 -mx-4 px-4 py-2 flex justify-between ui bg-stone-50/90 dark:bg-stone-900/90 backdrop-blur border-b border-stone-200 dark:border-stone-800"><button class="btn" data-act="back">← Back</button><div class="flex gap-2"><button class="btn" data-act="mark">${bm.includes(id)?'★ Bookmarked':'☆ Bookmark'}</button>${themeBtn()}</div></div>
+        $("#s").oninput = (e) => {
+          S.q = e.target.value;
+          list();
+        };
+        list();
+      }
+      function list() {
+        const q = S.q.toLowerCase().trim();
+        const r = TOPICS.filter(
+          (t) =>
+            (S.bm ? bm.includes(t.id) : S.cat == "All" || t.cat == S.cat) &&
+            (!q || JSON.stringify(t).toLowerCase().includes(q)),
+        );
+        $("#list").innerHTML =
+          r
+            .map(
+              (t) =>
+                `<div class="card cursor-pointer hover:shadow-md" data-open="${t.id}"><div class="flex justify-between text-xs ui text-stone-500 dark:text-stone-400"><span>${t.cat}</span><span>${bm.includes(t.id) ? "★ " : ""}${t.mins} min read${res[t.id] != null ? " · best " + res[t.id] + "/" + t.quiz.length : ""}</span></div><h3 class="font-semibold mt-1">${t.title}</h3><p class="text-sm text-stone-600 dark:text-stone-300 mt-1">${t.desc}</p></div>`,
+            )
+            .join("") || '<p class="text-stone-500 ui">No topics found.</p>';
+      }
+      let T, Q, F;
+      function open(id) {
+        T = TOPICS.find((t) => t.id == id);
+        scrollTo(0, 0);
+        app.innerHTML = `<div class="sticky top-0 z-20 -mx-4 px-4 py-2 flex justify-between ui bg-stone-50/90 dark:bg-stone-900/90 backdrop-blur border-b border-stone-200 dark:border-stone-800"><button class="btn" data-act="back">← Back</button><div class="flex gap-2"><button class="btn" data-act="mark">${bm.includes(id) ? "★ Bookmarked" : "☆ Bookmark"}</button>${themeBtn()}</div></div>
  <div class="text-xs ui mt-6 text-purple-600 dark:text-purple-300">${T.cat} · ${T.mins} min read</div><h1 class="text-2xl sm:text-3xl font-bold mt-1">${T.title}</h1>
  <div class="leading-relaxed text-[17px]">
  <h2 class="h2">Topic Overview</h2><p>${T.overview}</p>
- <h2 class="h2">Key Concepts</h2><dl class="space-y-2">${T.concepts.map(c=>`<div class="card py-3"><dt class="font-semibold">${c[0]}</dt><dd class="text-sm text-stone-600 dark:text-stone-300">${c[1]}</dd></div>`).join('')}</dl>
+ <h2 class="h2">Key Concepts</h2><dl class="space-y-2">${T.concepts.map((c) => `<div class="card py-3"><dt class="font-semibold">${c[0]}</dt><dd class="text-sm text-stone-600 dark:text-stone-300">${c[1]}</dd></div>`).join("")}</dl>
  <h2 class="h2">Important Things to Remember</h2>${ul(T.notes)}
  <h2 class="h2">Examples</h2>${ul(T.examples)}
  <h2 class="h2">Quick Summary</h2><div class="card bg-purple-50 dark:bg-purple-950">${ul(T.summary)}</div>
  <h2 class="h2">Flashcards</h2><div id="fc"></div>
  <h2 class="h2">Quick Quiz</h2><div id="qz" class="ui"></div></div><div class="flex gap-2 mt-8 pb-6 ui"><button class="btn flex-1" data-act="back">← All topics</button><button class="btn pri flex-1" data-act="nexttopic">Next topic →</button></div>`;
- const n=cards(T).length;F={o:[...Array(n).keys()],p:0,f:false};fc();quiz();
-}
-function fc(){
- const c=cards(T),i=F.o[F.p],pr=fp[T.id]||{},st=pr[i];
- $('#fc').innerHTML=`<div class="ui"><div class="card min-h-[220px] text-lg flex items-center justify-center text-center cursor-pointer select-none ${st=='k'?'border-green-500':st=='r'?'border-amber-500':''}" data-act="flip"><div><div class="text-xs text-stone-500 mb-2">${F.f?'Answer':'Question'} · tap to flip</div><p class="${F.f?'':'font-semibold'}">${c[i][F.f?1:0]}</p></div></div>
- <div class="grid grid-cols-3 gap-2 mt-3 items-center text-center"><button class="btn" data-act="prev">←</button><span class="text-sm">${F.p+1}/${c.length}</span><button class="btn" data-act="next">→</button><button class="btn" data-act="shuf">Shuffle</button><button class="btn" data-fk="k">✓ Known</button><button class="btn" data-fk="r">↻ Need review</button></div>
- <p class="text-xs text-stone-500 mt-2">Known: ${Object.values(pr).filter(v=>v=='k').length} · Need review: ${Object.values(pr).filter(v=>v=='r').length}</p></div>`;
-}
-function quiz(){
- Q={n:0,s:0};
- $('#qz').innerHTML=T.quiz.map((x,i)=>`<div class="card mb-3" data-qi="${i}"><p class="font-medium">${i+1}. ${x.q} <span class="text-xs text-stone-400">${{mc:'Multiple choice',tf:'True or False',id:'Identification'}[x.t]}</span></p>${x.t=='id'?`<div class="flex gap-2 mt-2"><input class="inp" placeholder="Type your answer"><button class="btn" data-chk>Check</button></div>`:(x.t=='tf'?['True','False']:x.o).map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<p class="fb mt-3 text-sm hidden"></p></div>`).join('')+'<div id="sc"></div>';
-}
-function answer(card,ok,txt){
- const i=+card.dataset.qi,x=T.quiz[i];if(card.dataset.d)return;card.dataset.d=1;Q.n++;if(ok)Q.s++;
- const fb=card.querySelector('.fb');fb.className='fb mt-3 text-sm '+(ok?'text-green-600 dark:text-green-400':'text-red-600 dark:text-red-400');
- fb.textContent=(ok?'✓ Correct. ':'✗ Incorrect. ')+(x.t=='id'?'Answer: '+x.a[0]+'. ':'')+x.e;
- card.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j==x.a)b.className+=' !border-green-500 bg-green-50 dark:bg-green-950';else if(b===txt)b.className+=' !border-red-500 bg-red-50 dark:bg-red-950'});
- if(Q.n==T.quiz.length){res[T.id]=Math.max(res[T.id]||0,Q.s);sv('qr_res',res);
-  $('#sc').innerHTML=`<div class="card text-center"><p class="text-xl font-bold">Score: ${Q.s} / ${T.quiz.length}</p><p class="text-sm text-stone-500">Best: ${res[T.id]}/${T.quiz.length}</p><button class="btn pri mt-3" data-act="retry">Retry quiz</button></div>`;}
-}
-app.addEventListener('click',e=>{
- const g=s=>e.target.closest(s);let el;
- if(el=g('[data-act]')){const a=el.dataset.act;
-  if(a=='theme'){theme=theme=='dark'?'light':'dark';sv('qr_theme',theme);applyTheme();T&&document.getElementById('fc')?open(T.id):home()}
-  else if(a=='back'){T=null;home();scrollTo(0,0)}
-  else if(a=='nexttopic'){open(TOPICS[(TOPICS.indexOf(T)+1)%TOPICS.length].id)}
-  else if(a=='bm'){S.bm=!S.bm;home()}
-  else if(a=='mark'){bm=bm.includes(T.id)?bm.filter(x=>x!=T.id):[...bm,T.id];sv('qr_bm',bm);el.textContent=bm.includes(T.id)?'★ Bookmarked':'☆ Bookmark'}
-  else if(a=='flip'){F.f=!F.f;fc()}
-  else if(a=='next'||a=='prev'){const n=F.o.length;F.p=(F.p+(a=='next'?1:n-1))%n;F.f=false;fc()}
-  else if(a=='shuf'){F.o.sort(()=>Math.random()-.5);F.p=0;F.f=false;fc()}
-  else if(a=='retry'){quiz();$('#qz').scrollIntoView({behavior:'smooth'})}
-  return}
- if(el=g('[data-fk]')){(fp[T.id]=fp[T.id]||{})[F.o[F.p]]=el.dataset.fk;sv('qr_fc',fp);fc();return}
- if(el=g('[data-cat]')){S.cat=el.dataset.cat;S.bm=false;home();return}
- if(el=g('[data-open]')){open(el.dataset.open);return}
- if(el=g('.opt')){const c=g('[data-qi]'),x=T.quiz[+c.dataset.qi];answer(c,+el.dataset.j==x.a,el);return}
- if(el=g('[data-chk]')){const c=g('[data-qi]'),x=T.quiz[+c.dataset.qi],v=c.querySelector('input').value.toLowerCase().trim();if(v)answer(c,x.a.includes(v))}
-});
-let tx=null;
-app.addEventListener('touchstart',e=>{tx=e.target.closest('[data-act=flip]')?e.touches[0].clientX:null},{passive:true});
-app.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50){const n=F.o.length;F.p=(F.p+(d<0?1:n-1))%n;F.f=false;fc()}});
-home();
-</script>
-</body>
+        const n = cards(T).length;
+        F = { o: [...Array(n).keys()], p: 0, f: false };
+        fc();
+        quiz();
+      }
+      function fc() {
+        const c = cards(T),
+          i = F.o[F.p],
+          pr = fp[T.id] || {},
+          st = pr[i];
+        $("#fc").innerHTML =
+          `<div class="ui"><div class="card min-h-[220px] text-lg flex items-center justify-center text-center cursor-pointer select-none ${st == "k" ? "border-green-500" : st == "r" ? "border-amber-500" : ""}" data-act="flip"><div><div class="text-xs text-stone-500 mb-2">${F.f ? "Answer" : "Question"} · tap to flip</div><p class="${F.f ? "" : "font-semibold"}">${c[i][F.f ? 1 : 0]}</p></div></div>
+ <div class="grid grid-cols-3 gap-2 mt-3 items-center text-center"><button class="btn" data-act="prev">←</button><span class="text-sm">${F.p + 1}/${c.length}</span><button class="btn" data-act="next">→</button><button class="btn" data-act="shuf">Shuffle</button><button class="btn" data-fk="k">✓ Known</button><button class="btn" data-fk="r">↻ Need review</button></div>
+ <p class="text-xs text-stone-500 mt-2">Known: ${Object.values(pr).filter((v) => v == "k").length} · Need review: ${Object.values(pr).filter((v) => v == "r").length}</p></div>`;
+      }
+      const sh = (a) => {
+        const r = [...a];
+        for (let i = r.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [r[i], r[j]] = [r[j], r[i]];
+        }
+        return r;
+      };
+      function shufQ(qs) {
+        return sh(qs).map((x) => {
+          if (x.t != "mc") return x;
+          const ix = sh(x.o.map((_, k) => k));
+          return { ...x, o: ix.map((k) => x.o[k]), a: ix.indexOf(x.a) };
+        });
+      }
+      function quiz() {
+        Q = { n: 0, s: 0, l: shufQ(T.quiz) };
+        $("#qz").innerHTML =
+          Q.l
+            .map(
+              (x, i) =>
+                `<div class="card mb-3" data-qi="${i}"><p class="font-medium">${i + 1}. ${x.q} <span class="text-xs text-stone-400">${{ mc: "Multiple choice", tf: "True or False", id: "Identification" }[x.t]}</span></p>${x.t == "id" ? `<div class="flex gap-2 mt-2"><input class="inp" placeholder="Type your answer"><button class="btn" data-chk>Check</button></div>` : (x.t == "tf" ? ["True", "False"] : x.o).map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join("")}<p class="fb mt-3 text-sm hidden"></p></div>`,
+            )
+            .join("") + '<div id="sc"></div>';
+      }
+      function answer(card, ok, txt) {
+        const i = +card.dataset.qi,
+          x = Q.l[i];
+        if (card.dataset.d) return;
+        card.dataset.d = 1;
+        Q.n++;
+        if (ok) Q.s++;
+        const fb = card.querySelector(".fb");
+        fb.className =
+          "fb mt-3 text-sm " +
+          (ok
+            ? "text-green-600 dark:text-green-400"
+            : "text-red-600 dark:text-red-400");
+        fb.textContent =
+          (ok ? "✓ Correct. " : "✗ Incorrect. ") +
+          (x.t == "id" ? "Answer: " + x.a[0] + ". " : "") +
+          x.e;
+        card.querySelectorAll(".opt").forEach((b, j) => {
+          b.disabled = true;
+          if (j == x.a)
+            b.className += " !border-green-500 bg-green-50 dark:bg-green-950";
+          else if (b === txt)
+            b.className += " !border-red-500 bg-red-50 dark:bg-red-950";
+        });
+        if (Q.n == T.quiz.length) {
+          res[T.id] = Math.max(res[T.id] || 0, Q.s);
+          sv("qr_res", res);
+          $("#sc").innerHTML =
+            `<div class="card text-center"><p class="text-xl font-bold">Score: ${Q.s} / ${T.quiz.length}</p><p class="text-sm text-stone-500">Best: ${res[T.id]}/${T.quiz.length}</p><button class="btn pri mt-3" data-act="retry">Retry quiz</button></div>`;
+        }
+      }
+      app.addEventListener("click", (e) => {
+        const g = (s) => e.target.closest(s);
+        let el;
+        if ((el = g("[data-act]"))) {
+          const a = el.dataset.act;
+          if (a == "theme") {
+            theme = theme == "dark" ? "light" : "dark";
+            sv("qr_theme", theme);
+            applyTheme();
+            T && document.getElementById("fc") ? open(T.id) : home();
+          } else if (a == "back") {
+            T = null;
+            home();
+            scrollTo(0, 0);
+          } else if (a == "nexttopic") {
+            open(TOPICS[(TOPICS.indexOf(T) + 1) % TOPICS.length].id);
+          } else if (a == "bm") {
+            S.bm = !S.bm;
+            home();
+          } else if (a == "mark") {
+            bm = bm.includes(T.id)
+              ? bm.filter((x) => x != T.id)
+              : [...bm, T.id];
+            sv("qr_bm", bm);
+            el.textContent = bm.includes(T.id) ? "★ Bookmarked" : "☆ Bookmark";
+          } else if (a == "flip") {
+            F.f = !F.f;
+            fc();
+          } else if (a == "next" || a == "prev") {
+            const n = F.o.length;
+            F.p = (F.p + (a == "next" ? 1 : n - 1)) % n;
+            F.f = false;
+            fc();
+          } else if (a == "shuf") {
+            F.o.sort(() => Math.random() - 0.5);
+            F.p = 0;
+            F.f = false;
+            fc();
+          } else if (a == "retry") {
+            quiz();
+            $("#qz").scrollIntoView({ behavior: "smooth" });
+          }
+          return;
+        }
+        if ((el = g("[data-fk]"))) {
+          (fp[T.id] = fp[T.id] || {})[F.o[F.p]] = el.dataset.fk;
+          sv("qr_fc", fp);
+          fc();
+          return;
+        }
+        if ((el = g("[data-cat]"))) {
+          S.cat = el.dataset.cat;
+          S.bm = false;
+          home();
+          return;
+        }
+        if ((el = g("[data-open]"))) {
+          open(el.dataset.open);
+          return;
+        }
+        if ((el = g(".opt"))) {
+          const c = g("[data-qi]"),
+            x = Q.l[+c.dataset.qi];
+          answer(c, +el.dataset.j == x.a, el);
+          return;
+        }
+        if ((el = g("[data-chk]"))) {
+          const c = g("[data-qi]"),
+            x = Q.l[+c.dataset.qi],
+            v = c.querySelector("input").value.toLowerCase().trim();
+          if (v) answer(c, x.a.includes(v));
+        }
+      });
+      let tx = null;
+      app.addEventListener(
+        "touchstart",
+        (e) => {
+          tx = e.target.closest("[data-act=flip]")
+            ? e.touches[0].clientX
+            : null;
+        },
+        { passive: true },
+      );
+      app.addEventListener("touchend", (e) => {
+        if (tx == null) return;
+        const d = e.changedTouches[0].clientX - tx;
+        tx = null;
+        if (Math.abs(d) > 50) {
+          const n = F.o.length;
+          F.p = (F.p + (d < 0 ? 1 : n - 1)) % n;
+          F.f = false;
+          fc();
+        }
+      });
+      home();
+    </script>
+  </body>
 </html>
