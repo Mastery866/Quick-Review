@@ -9,15 +9,16 @@
 <style type="text/tailwindcss">
 @layer components{
 .card{@apply rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-4 shadow-sm transition}
-.btn{@apply rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-1.5 text-sm hover:bg-stone-100 dark:hover:bg-stone-700 transition}
+.btn{@apply rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 min-h-[44px] text-sm hover:bg-stone-100 dark:hover:bg-stone-700 transition}
 .pri{@apply bg-stone-900 text-white border-stone-900 hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300}
-.opt{@apply block w-full text-left mt-2 rounded-lg border border-stone-200 dark:border-stone-600 px-3 py-2 text-sm hover:bg-stone-50 dark:hover:bg-stone-700 transition}
-.inp{@apply flex-1 rounded-lg border border-stone-300 dark:border-stone-600 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-400}
-.chip{@apply rounded-full border border-stone-300 dark:border-stone-600 px-3 py-1 text-xs hover:bg-stone-100 dark:hover:bg-stone-700}
+.opt{@apply block w-full text-left mt-2 rounded-lg border border-stone-200 dark:border-stone-600 px-3 py-3 min-h-[48px] text-base hover:bg-stone-50 dark:hover:bg-stone-700 transition}
+.inp{@apply flex-1 rounded-lg border border-stone-300 dark:border-stone-600 bg-transparent px-3 py-2 min-h-[44px] text-base outline-none focus:ring-2 focus:ring-purple-400}
+.chip{@apply rounded-full border border-stone-300 dark:border-stone-600 shrink-0 px-3.5 py-2 text-sm hover:bg-stone-100 dark:hover:bg-stone-700}
 .on{@apply bg-purple-600 text-white border-purple-600 hover:bg-purple-600}
 .h2{@apply text-lg font-semibold mt-8 mb-2}
 }
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{touch-action:manipulation}
 body{font-family:Georgia,'Times New Roman',serif}
 .ui,button,input{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 </style>
@@ -102,7 +103,7 @@ function home(){
  const cats=['All',...new Set(TOPICS.map(t=>t.cat))];
  app.innerHTML=`<div class="flex items-center justify-between ui"><h1 class="text-2xl font-bold">Quick Review</h1>${themeBtn()}</div>
  <input id="s" class="inp w-full mt-4 ui" style="width:100%" placeholder="Search topics or keywords…" value="${S.q}">
- <div class="flex flex-wrap gap-2 mt-3 ui">${cats.map(c=>`<button class="chip ${S.cat==c&&!S.bm?'on':''}" data-cat="${c}">${c}</button>`).join('')}<button class="chip ${S.bm?'on':''}" data-act="bm">★ Bookmarks</button></div>
+ <div class="flex gap-2 mt-3 ui overflow-x-auto pb-1 -mx-4 px-4 whitespace-nowrap">${cats.map(c=>`<button class="chip ${S.cat==c&&!S.bm?'on':''}" data-cat="${c}">${c}</button>`).join('')}<button class="chip ${S.bm?'on':''}" data-act="bm">★ Bookmarks</button></div>
  <div id="list" class="grid gap-3 mt-5 sm:grid-cols-2"></div>`;
  $('#s').oninput=e=>{S.q=e.target.value;list()};list();
 }
@@ -114,22 +115,22 @@ function list(){
 let T,Q,F;
 function open(id){
  T=TOPICS.find(t=>t.id==id);scrollTo(0,0);
- app.innerHTML=`<div class="flex justify-between ui"><button class="btn" data-act="back">← Back</button><div class="flex gap-2"><button class="btn" data-act="mark">${bm.includes(id)?'★ Bookmarked':'☆ Bookmark'}</button>${themeBtn()}</div></div>
- <div class="text-xs ui mt-6 text-purple-600 dark:text-purple-300">${T.cat} · ${T.mins} min read</div><h1 class="text-3xl font-bold mt-1">${T.title}</h1>
- <div class="leading-relaxed">
+ app.innerHTML=`<div class="sticky top-0 z-20 -mx-4 px-4 py-2 flex justify-between ui bg-stone-50/90 dark:bg-stone-900/90 backdrop-blur border-b border-stone-200 dark:border-stone-800"><button class="btn" data-act="back">← Back</button><div class="flex gap-2"><button class="btn" data-act="mark">${bm.includes(id)?'★ Bookmarked':'☆ Bookmark'}</button>${themeBtn()}</div></div>
+ <div class="text-xs ui mt-6 text-purple-600 dark:text-purple-300">${T.cat} · ${T.mins} min read</div><h1 class="text-2xl sm:text-3xl font-bold mt-1">${T.title}</h1>
+ <div class="leading-relaxed text-[17px]">
  <h2 class="h2">Topic Overview</h2><p>${T.overview}</p>
  <h2 class="h2">Key Concepts</h2><dl class="space-y-2">${T.concepts.map(c=>`<div class="card py-3"><dt class="font-semibold">${c[0]}</dt><dd class="text-sm text-stone-600 dark:text-stone-300">${c[1]}</dd></div>`).join('')}</dl>
  <h2 class="h2">Important Things to Remember</h2>${ul(T.notes)}
  <h2 class="h2">Examples</h2>${ul(T.examples)}
  <h2 class="h2">Quick Summary</h2><div class="card bg-purple-50 dark:bg-purple-950">${ul(T.summary)}</div>
  <h2 class="h2">Flashcards</h2><div id="fc"></div>
- <h2 class="h2">Quick Quiz</h2><div id="qz" class="ui"></div></div>`;
+ <h2 class="h2">Quick Quiz</h2><div id="qz" class="ui"></div></div><div class="flex gap-2 mt-8 pb-6 ui"><button class="btn flex-1" data-act="back">← All topics</button><button class="btn pri flex-1" data-act="nexttopic">Next topic →</button></div>`;
  const n=cards(T).length;F={o:[...Array(n).keys()],p:0,f:false};fc();quiz();
 }
 function fc(){
  const c=cards(T),i=F.o[F.p],pr=fp[T.id]||{},st=pr[i];
- $('#fc').innerHTML=`<div class="ui"><div class="card min-h-[150px] flex items-center justify-center text-center cursor-pointer select-none ${st=='k'?'border-green-500':st=='r'?'border-amber-500':''}" data-act="flip"><div><div class="text-xs text-stone-500 mb-2">${F.f?'Answer':'Question'} · tap to flip</div><p class="${F.f?'':'font-semibold'}">${c[i][F.f?1:0]}</p></div></div>
- <div class="flex flex-wrap gap-2 mt-3 items-center"><button class="btn" data-act="prev">←</button><span class="text-sm">${F.p+1}/${c.length}</span><button class="btn" data-act="next">→</button><button class="btn" data-act="shuf">Shuffle</button><button class="btn" data-fk="k">✓ Known</button><button class="btn" data-fk="r">↻ Need review</button></div>
+ $('#fc').innerHTML=`<div class="ui"><div class="card min-h-[220px] text-lg flex items-center justify-center text-center cursor-pointer select-none ${st=='k'?'border-green-500':st=='r'?'border-amber-500':''}" data-act="flip"><div><div class="text-xs text-stone-500 mb-2">${F.f?'Answer':'Question'} · tap to flip</div><p class="${F.f?'':'font-semibold'}">${c[i][F.f?1:0]}</p></div></div>
+ <div class="grid grid-cols-3 gap-2 mt-3 items-center text-center"><button class="btn" data-act="prev">←</button><span class="text-sm">${F.p+1}/${c.length}</span><button class="btn" data-act="next">→</button><button class="btn" data-act="shuf">Shuffle</button><button class="btn" data-fk="k">✓ Known</button><button class="btn" data-fk="r">↻ Need review</button></div>
  <p class="text-xs text-stone-500 mt-2">Known: ${Object.values(pr).filter(v=>v=='k').length} · Need review: ${Object.values(pr).filter(v=>v=='r').length}</p></div>`;
 }
 function quiz(){
@@ -148,7 +149,8 @@ app.addEventListener('click',e=>{
  const g=s=>e.target.closest(s);let el;
  if(el=g('[data-act]')){const a=el.dataset.act;
   if(a=='theme'){theme=theme=='dark'?'light':'dark';sv('qr_theme',theme);applyTheme();T&&document.getElementById('fc')?open(T.id):home()}
-  else if(a=='back'){T=null;home()}
+  else if(a=='back'){T=null;home();scrollTo(0,0)}
+  else if(a=='nexttopic'){open(TOPICS[(TOPICS.indexOf(T)+1)%TOPICS.length].id)}
   else if(a=='bm'){S.bm=!S.bm;home()}
   else if(a=='mark'){bm=bm.includes(T.id)?bm.filter(x=>x!=T.id):[...bm,T.id];sv('qr_bm',bm);el.textContent=bm.includes(T.id)?'★ Bookmarked':'☆ Bookmark'}
   else if(a=='flip'){F.f=!F.f;fc()}
@@ -162,6 +164,9 @@ app.addEventListener('click',e=>{
  if(el=g('.opt')){const c=g('[data-qi]'),x=T.quiz[+c.dataset.qi];answer(c,+el.dataset.j==x.a,el);return}
  if(el=g('[data-chk]')){const c=g('[data-qi]'),x=T.quiz[+c.dataset.qi],v=c.querySelector('input').value.toLowerCase().trim();if(v)answer(c,x.a.includes(v))}
 });
+let tx=null;
+app.addEventListener('touchstart',e=>{tx=e.target.closest('[data-act=flip]')?e.touches[0].clientX:null},{passive:true});
+app.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50){const n=F.o.length;F.p=(F.p+(d<0?1:n-1))%n;F.f=false;fc()}});
 home();
 </script>
 </body>
